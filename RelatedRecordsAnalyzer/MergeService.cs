@@ -139,7 +139,29 @@ namespace Molyom.Merge
                 q.AddOrder(entity.Metadata.PrimaryNameAttribute, OrderType.Ascending);
                 qry = q;
             }
-            var result = service.RetrieveMultiple(qry);
+            EntityCollection result;
+            if (qry is QueryExpression qe)
+            {
+                result = RetrieveMultipleSafe(qe, entity);
+            }
+            else
+            {
+                try
+                {
+                    result = service.RetrieveMultiple(qry);
+                }
+                catch (Exception ex) when (IsChildAttributeError(ex))
+                {
+                    // The Quick Find view asks for a child attribute: search on the record name instead
+                    var byName = new QueryExpression(entity.Metadata.LogicalName) { ColumnSet = new ColumnSet(BasicColumns(entity)), TopCount = SearchRows };
+                    if (!string.IsNullOrEmpty(text))
+                    {
+                        byName.Criteria.AddCondition(entity.Metadata.PrimaryNameAttribute, ConditionOperator.Like, text.Replace("*", "%") + "%");
+                    }
+                    byName.AddOrder(entity.Metadata.PrimaryNameAttribute, OrderType.Ascending);
+                    result = service.RetrieveMultiple(byName);
+                }
+            }
             var columns = Columns(entity);
             return new Dictionary<string, object>
             {
@@ -230,7 +252,21 @@ namespace Molyom.Merge
             {
                 columns.AddColumn("statecode");
             }
-            var record = service.Retrieve(entity.Metadata.LogicalName, id, columns);
+            Entity record;
+            try
+            {
+                record = service.Retrieve(entity.Metadata.LogicalName, id, columns);
+            }
+            catch (Exception ex) when (IsChildAttributeError(ex))
+            {
+                // A column of the quick find view is a "child" attribute: read the record with the basic columns only
+                var basic = new ColumnSet(BasicColumns(entity));
+                if (columns.Columns.Contains("statecode"))
+                {
+                    basic.AddColumn("statecode");
+                }
+                record = service.Retrieve(entity.Metadata.LogicalName, id, basic);
+            }
             var name = record.Name(entity);
             var ao = CopyOptions(entity);
             var rels1n = entity.Metadata.OneToManyRelationships
@@ -316,7 +352,7 @@ namespace Molyom.Merge
                 {
                     qry.AddOrder(child.Metadata.PrimaryNameAttribute, OrderType.Ascending);
                 }
-                return new QueryInfo { ParentEntity = parent, EntityInfo = child, Query = qry, Results = service.RetrieveMultiple(qry), Relationship = rel };
+                return new QueryInfo { ParentEntity = parent, EntityInfo = child, Query = qry, Results = RetrieveMultipleSafe(qry, child), Relationship = rel };
             }
             catch
             {
@@ -338,7 +374,7 @@ namespace Molyom.Merge
                 {
                     qry.AddOrder(other.Metadata.PrimaryNameAttribute, OrderType.Ascending);
                 }
-                return new QueryInfo { ParentEntity = parent, EntityInfo = other, Query = qry, Results = service.RetrieveMultiple(qry), Relationship = rel };
+                return new QueryInfo { ParentEntity = parent, EntityInfo = other, Query = qry, Results = RetrieveMultipleSafe(qry, other), Relationship = rel };
             }
             catch
             {
@@ -931,6 +967,42 @@ namespace Molyom.Merge
             if (details?.EntityMetadata?.Count > 0)
             {
                 entity.Metadata = details.EntityMetadata[0];
+            }
+        }
+
+        /// <summary>
+        /// "Cannot specify child attributes in the columnset" - Dataverse refuses a read that asks for a helper field
+        /// such as the name of a lookup. Such reads are retried with the basic columns.
+        /// </summary>
+        private static bool IsChildAttributeError(Exception ex) =>
+            (ex?.Message ?? "").IndexOf("child attributes", StringComparison.OrdinalIgnoreCase) >= 0;
+
+        /// <summary>The columns every read can safely ask for: the primary name (and the activity type for activities).</summary>
+        private static string[] BasicColumns(EntityMetadataProxy entity)
+        {
+            var columns = new List<string>();
+            if (!string.IsNullOrEmpty(entity.Metadata.PrimaryNameAttribute))
+            {
+                columns.Add(entity.Metadata.PrimaryNameAttribute);
+            }
+            if (entity.Metadata.LogicalName == "activitypointer")
+            {
+                columns.Add("activitytypecode");
+            }
+            return columns.ToArray();
+        }
+
+        /// <summary>RetrieveMultiple that falls back to the basic columns when a view column is a child attribute.</summary>
+        private EntityCollection RetrieveMultipleSafe(QueryExpression qry, EntityMetadataProxy entity)
+        {
+            try
+            {
+                return service.RetrieveMultiple(qry);
+            }
+            catch (Exception ex) when (IsChildAttributeError(ex))
+            {
+                qry.ColumnSet = new ColumnSet(BasicColumns(entity));
+                return service.RetrieveMultiple(qry);
             }
         }
 

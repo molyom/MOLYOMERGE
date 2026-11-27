@@ -11,7 +11,7 @@
 <package>
   <metadata>
     <id>Molyom.Merge</id>
-    <version>3.2026.11.30</version>
+    <version>3.2026.11.31</version>
     <title>Molyom Merge</title>
     <authors>Moly Omidvar</authors>
     <owners>Moly Omidvar</owners>
@@ -30,7 +30,12 @@
 
 Support: send a message to Moly Omidvar on LinkedIn - https://www.linkedin.com/in/moly-omidvar/
 Based on Related Records Analyzer by Jonas Rapp (GPL-3.0), modified and extended by Moly Omidvar.</description>
-    <releaseNotes>3.2026.11.30 - fix
+    <releaseNotes>3.2026.11.31 - hardening
+- Analysis, search and the related records of every relationship fall back to the basic columns when a Quick Find view
+  column is a "child" attribute (e.g. a lookup name) - no relationship is silently left out of the analysis any more
+- Quick find text search falls back to a search on the record name in the same situation
+
+3.2026.11.30 - fix
 - Dynamics merge (accounts, contacts, leads, cases) no longer fails with "Cannot specify child attributes in the columnset for Retrieve":
   the merge itself gets no field values; empty fields of the master are filled afterwards with a normal update
 - A field that can't be copied to the master is skipped and named in the notes; the merge itself still succeeds
