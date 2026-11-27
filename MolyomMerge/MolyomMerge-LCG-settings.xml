@@ -4,8 +4,8 @@
   <ConstantOptionsExpanded>true</ConstantOptionsExpanded>
   <EntityFilterExpanded>true</EntityFilterExpanded>
   <AttributeFilterExpanded>true</AttributeFilterExpanded>
-  <OutputFolder>C:\Dev\GitHub\RelatedRecordsAnalyzer\RelatedRecordsAnalyzer</OutputFolder>
-  <NameSpace>Rappen.XTB.RRA</NameSpace>
+  <OutputFolder>MolyomMerge</OutputFolder>
+  <NameSpace>Molyom.Merge</NameSpace>
   <UseCommonFile>true</UseCommonFile>
   <CommonFile>Const</CommonFile>
   <FileName>DisplayName</FileName>

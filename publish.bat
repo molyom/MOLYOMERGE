@@ -21,8 +21,8 @@ if "%REPO%"=="" (
 if "%REPO:~-1%"=="/" set "REPO=%REPO:~0,-1%"
 
 set "ROOT=%~dp0"
-set "NUSPEC=%ROOT%RelatedRecordsAnalyzer\Molyom.Merge.nuspec"
-set "DLL=%ROOT%RelatedRecordsAnalyzer\bin\Release\Molyom.Merge.dll"
+set "NUSPEC=%ROOT%MolyomMerge\Molyom.Merge.nuspec"
+set "DLL=%ROOT%MolyomMerge\bin\Release\Molyom.Merge.dll"
 set "OUT=%ROOT%publish"
 
 echo.
@@ -42,7 +42,7 @@ if errorlevel 1 (
 )
 
 if not exist "%OUT%" mkdir "%OUT%"
-pushd "%ROOT%RelatedRecordsAnalyzer"
+pushd "%ROOT%MolyomMerge"
 nuget pack "%NUSPEC%" -Properties "repo=%REPO%" -OutputDirectory "%OUT%"
 set "RESULT=%errorlevel%"
 popd

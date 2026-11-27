@@ -16,7 +16,7 @@ namespace Molyom.Merge
         ExportMetadata("BackgroundColor", "#F5F3FF"),
         ExportMetadata("PrimaryFontColor", "#2E1065"),
         ExportMetadata("SecondaryFontColor", "#5B21B6")]
-    public class RRADescription : PluginBase
+    public class MolyomMergeDescription : PluginBase
     {
         public override IXrmToolBoxPluginControl GetControl()
         {

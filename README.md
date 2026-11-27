@@ -44,16 +44,16 @@ Analyzing only reads data. Data is changed only after you confirm a merge, and e
 
 ## How it is built
 
-- **Interface:** React with [Fluent UI 9](https://react.fluentui.dev) in `RelatedRecordsAnalyzer/WebUI`, hosted inside XrmToolBox in Microsoft Edge WebView2.
+- **Interface:** React with [Fluent UI 9](https://react.fluentui.dev) in `MolyomMerge/WebUI`, hosted inside XrmToolBox in Microsoft Edge WebView2.
 - **Logic:** C# (`MergeService.cs`, `Transfer.cs`). `MergeControl.cs` connects the two with JSON messages.
 - The interface and a private copy of WebView2 are embedded in `Molyom.Merge.dll`, so the tool doesn't depend on the WebView2 version that ships with XrmToolBox.
 
 To build:
 
-1. Build the interface: `cd RelatedRecordsAnalyzer/WebUI`, then `npm install`, then `npm run build`.
+1. Build the interface: `cd MolyomMerge/WebUI`, then `npm install`, then `npm run build`.
    To preview the design in a browser, open `WebUI/dist/index.html`. It runs with sample data.
-2. Open `RelatedRecordsAnalyzer.sln` in Visual Studio and build in **Debug**.
-3. Close XrmToolBox and run `deploy-to-xrmtoolbox.bat`. It copies `RelatedRecordsAnalyzer\bin\Debug\Plugins\Molyom.Merge.dll` to the XrmToolBox `Plugins` folder. Don't copy the `…Unmerged.dll` file.
+2. Open `MolyomMerge.sln` in Visual Studio and build in **Debug**.
+3. Close XrmToolBox and run `deploy-to-xrmtoolbox.bat`. It copies `MolyomMerge\bin\Debug\Plugins\Molyom.Merge.dll` to the XrmToolBox `Plugins` folder. Don't copy the `…Unmerged.dll` file.
 
 The Microsoft Edge WebView2 Runtime is required. It is included in Windows 10 and 11.
 

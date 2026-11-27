@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.28407.52
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RelatedRecordsAnalyzer", "RelatedRecordsAnalyzer\RelatedRecordsAnalyzer.csproj", "{F9DF9DC8-CB36-4F33-B6C3-B5CCEDD2F59C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MolyomMerge", "MolyomMerge\MolyomMerge.csproj", "{F9DF9DC8-CB36-4F33-B6C3-B5CCEDD2F59C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -1,7 +1,7 @@
 // Molyom Merge - by Moly Omidvar - support: https://www.linkedin.com/in/moly-omidvar/
 // The product logo, drawn in code so it is sharp in every size (tab icon and plugin icon).
 // Design: two records (left) flow together into one merged record (right) on a violet-blue tile.
-// Same geometry as WebUI/src/Logo.tsx and the PNG icons in RRADescription.cs (100x100 design grid).
+// Same geometry as WebUI/src/Logo.tsx and the PNG icons in MolyomMergeDescription.cs (100x100 design grid).
 
 using System;
 using System.Drawing;

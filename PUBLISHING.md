@@ -16,7 +16,7 @@ Molyom Merge is based on *Related Records Analyzer* (GPL-3.0). When you publish 
 
 ## 2. Build the package
 
-1. In Visual Studio, select **Release** and build the solution. This creates `RelatedRecordsAnalyzer\bin\Release\Molyom.Merge.dll`.
+1. In Visual Studio, select **Release** and build the solution. This creates `MolyomMerge\bin\Release\Molyom.Merge.dll`.
 2. Run `publish.bat https://github.com/<account>/<repository>`.
 3. The package is created as `publish\Molyom.Merge.<version>.nupkg`. It contains:
    - `lib\net462\Plugins\Molyom.Merge.dll`, a single DLL with the interface and its own WebView2 copy;
@@ -45,7 +45,7 @@ Molyom Merge is based on *Related Records Analyzer* (GPL-3.0). When you publish 
 | Package has a Project URL | ✔ the GitHub repository |
 | Tool DLL is in a `Plugins` folder | ✔ `lib\net462\Plugins` |
 | Package version = tool DLL version | ✔ both `3.2026.11.27` (see below for updates) |
-| Large and small image for the tool list | ✔ 80×80 and 32×32 in `RRADescription.cs` |
+| Large and small image for the tool list | ✔ 80×80 and 32×32 in `MolyomMergeDescription.cs` |
 | Tool resizes with XrmToolBox | ✔ |
 | Opens without a connection, with no errors | ✔ shows "Not connected" with a Connect button |
 | Controls that need a connection open the connection dialog | ✔ the **Connect** button |
@@ -54,6 +54,6 @@ Molyom Merge is based on *Related Records Analyzer* (GPL-3.0). When you publish 
 
 ## Publishing an update
 
-1. Raise the version in **both** `RelatedRecordsAnalyzer\Properties\AssemblyInfo.cs` (AssemblyVersion and AssemblyFileVersion) and `RelatedRecordsAnalyzer\Molyom.Merge.nuspec`. They must be identical, otherwise XrmToolBox keeps offering an update.
+1. Raise the version in **both** `MolyomMerge\Properties\AssemblyInfo.cs` (AssemblyVersion and AssemblyFileVersion) and `MolyomMerge\Molyom.Merge.nuspec`. They must be identical, otherwise XrmToolBox keeps offering an update.
 2. Update the `<releaseNotes>` in the nuspec.
 3. Make a Release build, run `publish.bat …` and upload the new package to nuget.org. A tool that is already validated is updated automatically in the Tool Library.

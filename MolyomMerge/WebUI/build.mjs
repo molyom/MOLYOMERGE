@@ -1,6 +1,6 @@
 // Molyom Merge - by Moly Omidvar - support: https://www.linkedin.com/in/moly-omidvar/
 // Bundles the Fluent UI 9 front end into dist/index.html + dist/app.js.
-// These two files are embedded in Molyom.Merge.dll (see RelatedRecordsAnalyzer.csproj) and served to WebView2.
+// These two files are embedded in Molyom.Merge.dll (see MolyomMerge.csproj) and served to WebView2.
 
 import * as esbuild from "esbuild";
 import { mkdirSync, writeFileSync } from "node:fs";

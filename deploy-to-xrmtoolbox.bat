@@ -3,7 +3,7 @@ rem ---------------------------------------------------------------------------
 rem  Molyom Merge - copy the plugin into XrmToolBox
 rem  by Moly Omidvar - support: https://www.linkedin.com/in/moly-omidvar/
 rem
-rem  Copies   RelatedRecordsAnalyzer\bin\Debug\Plugins\Molyom.Merge.dll
+rem  Copies   MolyomMerge\bin\Debug\Plugins\Molyom.Merge.dll
 rem  to       %APPDATA%\MscrmTools\XrmToolBox\Plugins
 rem           (= C:\Users\<you>\AppData\Roaming\MscrmTools\XrmToolBox\Plugins)
 rem
@@ -16,7 +16,7 @@ setlocal EnableExtensions
 rem Always use the Windows tools (another "find" or "fc" on the PATH, e.g. from Git, behaves differently)
 set "SYS=%SystemRoot%\System32"
 
-set "SOURCE=%~dp0RelatedRecordsAnalyzer\bin\Debug\Plugins\Molyom.Merge.dll"
+set "SOURCE=%~dp0MolyomMerge\bin\Debug\Plugins\Molyom.Merge.dll"
 set "DEFAULT_TARGET=%APPDATA%\MscrmTools\XrmToolBox\Plugins"
 set "TARGET=%~1"
 if "%TARGET%"=="" set "TARGET=%DEFAULT_TARGET%"
