@@ -11,7 +11,7 @@
 <package>
   <metadata>
     <id>Molyom.Merge</id>
-    <version>3.2026.11.27</version>
+    <version>3.2026.11.28</version>
     <title>Molyom Merge</title>
     <authors>Moly Omidvar</authors>
     <owners>Moly Omidvar</owners>
@@ -30,7 +30,12 @@
 
 Support: send a message to Moly Omidvar on LinkedIn - https://www.linkedin.com/in/moly-omidvar/
 Based on Related Records Analyzer by Jonas Rapp (GPL-3.0), modified and extended by Moly Omidvar.</description>
-    <releaseNotes>3.2026.11.27 - first release of Molyom Merge
+    <releaseNotes>3.2026.11.28 - fix
+- Fixed "Cannot specify child attributes in the columnset for Retrieve" when filling empty fields of the master:
+  lookup name fields and other helper fields (e.g. ...idname) are no longer read or copied
+- Record analysis is protected against the same error when a quick find view contains such a field
+
+3.2026.11.27 - first release of Molyom Merge
 - Merge records of any table, also custom tables, one by one or in bulk from an Excel / CSV file
 - Uses the Dynamics merge for accounts, contacts, leads and cases (activity parties and closed activities move too)
 - Fills empty fields of the master from the duplicate (optional)

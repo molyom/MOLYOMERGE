@@ -11,7 +11,7 @@ namespace Molyom.Merge
     {
         #region Public Fields
 
-        public static String[] attributeProperties = { "DisplayName", "Description", "AttributeType", "IsManaged", "IsCustomizable", "IsCustomAttribute", "IsValidForCreate", "IsValidForUpdate", "IsPrimaryName", "SchemaName", "MaxLength" };
+        public static String[] attributeProperties = { "DisplayName", "Description", "AttributeType", "IsManaged", "IsCustomizable", "IsCustomAttribute", "IsValidForCreate", "IsValidForUpdate", "IsValidForRead", "AttributeOf", "IsPrimaryName", "SchemaName", "MaxLength" };
         public static String[] entityDetails = { "Attributes" };
         public static String[] entityProperties = { "LogicalName", "DisplayName", "DisplayCollectionName", "PrimaryIdAttribute", "PrimaryNameAttribute", "ObjectTypeCode", "IsManaged", "IsCustomizable", "IsCustomEntity", "IsIntersect", "IsActivity", "IsBPFEntity", "IsValidForAdvancedFind", "IsPrivate", "OneToManyRelationships", "ManyToManyRelationships" };
 

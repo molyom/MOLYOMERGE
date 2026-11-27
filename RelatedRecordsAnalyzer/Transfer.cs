@@ -233,7 +233,9 @@ namespace Molyom.Merge
         public static Entity EmptyFieldsFromDuplicate(IOrganizationService service, string table, Guid duplicateId, Guid masterId)
         {
             var attributes = MetadataHelper.GetAttributes(service, table)
-                .Where(a => a.IsValidForUpdate == true)
+                // Only real, readable and updatable columns: "child" attributes (e.g. the name of a lookup, pes_countryidname)
+                // have AttributeOf set and are refused by Retrieve ("Cannot specify child attributes in the columnset")
+                .Where(a => a.IsValidForUpdate == true && a.IsValidForRead != false && string.IsNullOrEmpty(a.AttributeOf))
                 .Where(a => !NeverFill.Contains(a.LogicalName) && !(a.AttributeType.HasValue && NeverFillTypes.Contains(a.AttributeType.Value)))
                 .Where(a => a.LogicalName.IndexOf("_base", StringComparison.Ordinal) < 0 && !a.LogicalName.StartsWith("entityimage"))
                 .Select(a => a.LogicalName)

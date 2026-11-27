@@ -949,7 +949,11 @@ namespace Molyom.Merge
             {
                 columns.Add("activitytypecode");
             }
-            return columns.Distinct().ToArray();
+            // Leave out "child" attributes such as the name of a lookup (e.g. pes_countryidname):
+            // Retrieve refuses them with "Cannot specify child attributes in the columnset"
+            return columns.Distinct()
+                .Where(c => string.IsNullOrEmpty(MetadataHelper.GetAttribute(service, entity.Metadata.LogicalName, c)?.AttributeOf))
+                .ToArray();
         }
 
         /// <summary>Columns to show for a table: the quick find view layout, without the primary name. (logical name, label)</summary>
