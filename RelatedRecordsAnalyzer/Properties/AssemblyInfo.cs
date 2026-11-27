@@ -4,12 +4,12 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Related Records Analyzer for XrmToolBox")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("Molyom Merge for XrmToolBox")]
+[assembly: AssemblyDescription("Analyze related records and transfer relations between records in Dataverse / Dynamics 365. Based on Related Records Analyzer by Jonas Rapp (GPL-3.0).")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Jonas Rapp, Sweden")]
-[assembly: AssemblyProduct("RelatedRecordsAnalyzer")]
-[assembly: AssemblyCopyright("Copyright © Jonas Rapp 2018")]
+[assembly: AssemblyCompany("Moly Omidvar")]
+[assembly: AssemblyProduct("Molyom Molyom Merge")]
+[assembly: AssemblyCopyright("Copyright © Moly Omidvar 2026. Based on work © Jonas Rapp 2018-2019. GPL-3.0")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
@@ -19,7 +19,7 @@ using System.Runtime.InteropServices;
 [assembly: ComVisible(false)]
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
-[assembly: Guid("f9df9dc8-cb36-4f33-b6c3-b5ccedd2f59c")]
+[assembly: Guid("6b1f6a3e-2f0d-4c7e-9a51-8d4e2c7b9f13")]
 
 // Version information for an assembly consists of the following four values:
 //
@@ -31,5 +31,5 @@ using System.Runtime.InteropServices;
 // You can specify all the values or you can default the Build and Revision Numbers
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("1.2019.7.902")]
-[assembly: AssemblyFileVersion("1.2019.7.902")]
+[assembly: AssemblyVersion("3.2026.11.27")]
+[assembly: AssemblyFileVersion("3.2026.11.27")]

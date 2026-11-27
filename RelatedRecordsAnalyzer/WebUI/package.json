@@ -1,0 +1,24 @@
+{
+  "name": "molyom-merge-ui",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Molyom Merge - Fluent UI 9 interface hosted in WebView2",
+  "author": "Moly Omidvar (https://www.linkedin.com/in/moly-omidvar/)",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "dependencies": {
+    "@fluentui/react-components": "^9.75.3",
+    "@fluentui/react-icons": "^2.0.347",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "esbuild": "^0.23.1",
+    "typescript": "^5.5.4"
+  }
+}

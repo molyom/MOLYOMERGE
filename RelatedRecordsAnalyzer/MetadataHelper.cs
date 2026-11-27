@@ -5,13 +5,13 @@ using Microsoft.Xrm.Sdk.Metadata.Query;
 using System;
 using System.Collections.Generic;
 
-namespace Rappen.XTB.RRA
+namespace Molyom.Merge
 {
     public static class MetadataHelper
     {
         #region Public Fields
 
-        public static String[] attributeProperties = { "DisplayName", "Description", "AttributeType", "IsManaged", "IsCustomizable", "IsCustomAttribute", "IsValidForCreate", "IsPrimaryName", "SchemaName", "MaxLength" };
+        public static String[] attributeProperties = { "DisplayName", "Description", "AttributeType", "IsManaged", "IsCustomizable", "IsCustomAttribute", "IsValidForCreate", "IsValidForUpdate", "IsPrimaryName", "SchemaName", "MaxLength" };
         public static String[] entityDetails = { "Attributes" };
         public static String[] entityProperties = { "LogicalName", "DisplayName", "DisplayCollectionName", "PrimaryIdAttribute", "PrimaryNameAttribute", "ObjectTypeCode", "IsManaged", "IsCustomizable", "IsCustomEntity", "IsIntersect", "IsActivity", "IsBPFEntity", "IsValidForAdvancedFind", "IsPrivate", "OneToManyRelationships", "ManyToManyRelationships" };
 
@@ -34,6 +34,13 @@ namespace Rappen.XTB.RRA
                 attribute = aliasedValue.AttributeLogicalName;
             }
             return GetAttribute(service, entity, attribute);
+        }
+
+        /// <summary>All attributes of a table (loaded once and cached, like GetAttribute).</summary>
+        public static AttributeMetadata[] GetAttributes(IOrganizationService service, string entity)
+        {
+            GetAttribute(service, entity, "");   // makes sure the table is loaded in the cache
+            return entities.ContainsKey(entity) ? entities[entity].Attributes ?? new AttributeMetadata[0] : new AttributeMetadata[0];
         }
 
         public static AttributeMetadata GetAttribute(IOrganizationService service, string entity, string attribute)

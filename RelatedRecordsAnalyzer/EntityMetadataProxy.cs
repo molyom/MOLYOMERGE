@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xrm.Sdk.Metadata;
 using System.Collections.Generic;
 
-namespace Rappen.XTB.RRA
+namespace Molyom.Merge
 {
     public class EntityMetadataProxy
     {

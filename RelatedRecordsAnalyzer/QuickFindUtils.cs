@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
 
-namespace Rappen.XTB.RRA
+namespace Molyom.Merge
 {
     public static class QuickFindUtils
     {

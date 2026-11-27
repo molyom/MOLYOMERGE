@@ -7,7 +7,7 @@
 // Created   : 2019-12-29 13:02:57
 // *********************************************************************
 
-namespace Rappen.XTB.RRA
+namespace Molyom.Merge
 {
     /// <summary>OwnershipType: BusinessOwned, IntroducedVersion: 5.0.0.0</summary>
     public static class User

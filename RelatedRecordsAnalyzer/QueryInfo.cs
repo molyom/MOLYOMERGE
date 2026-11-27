@@ -2,7 +2,7 @@
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 
-namespace Rappen.XTB.RRA
+namespace Molyom.Merge
 {
     public class QueryInfo
     {
