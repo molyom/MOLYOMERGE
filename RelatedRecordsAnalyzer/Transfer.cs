@@ -220,8 +220,13 @@ namespace Molyom.Merge
             "traversedpath", "timezoneruleversionnumber", "utcconversiontimezonecode", "masterid", "merged", "transactioncurrencyid", "exchangerate"
         };
 
+        // Power Pages / portal identity and other sign-in data: copying it would give the master the duplicate's login
+        private static readonly string[] NeverFillPrefixes = { "adx_identity_", "adx_confirmremovepassword", "adx_profile", "msdyn_portal", "msa_" };
+
         private static readonly AttributeTypeCode[] NeverFillTypes =
         {
+            // Yes/no fields always have a value (no "empty" to fill) and are often settings, so they are never copied
+            AttributeTypeCode.Boolean,
             AttributeTypeCode.PartyList, AttributeTypeCode.Virtual, AttributeTypeCode.ManagedProperty, AttributeTypeCode.EntityName,
             AttributeTypeCode.Uniqueidentifier, AttributeTypeCode.CalendarRules
         };
@@ -232,33 +237,36 @@ namespace Molyom.Merge
         /// </summary>
         public static Entity EmptyFieldsFromDuplicate(IOrganizationService service, string table, Guid duplicateId, Guid masterId)
         {
-            var attributes = MetadataHelper.GetAttributes(service, table)
-                // Only real, readable and updatable columns: "child" attributes (e.g. the name of a lookup, pes_countryidname)
-                // have AttributeOf set and are refused by Retrieve ("Cannot specify child attributes in the columnset")
+            var allowed = new HashSet<string>(MetadataHelper.GetAttributes(service, table)
                 .Where(a => a.IsValidForUpdate == true && a.IsValidForRead != false && string.IsNullOrEmpty(a.AttributeOf))
                 .Where(a => !NeverFill.Contains(a.LogicalName) && !(a.AttributeType.HasValue && NeverFillTypes.Contains(a.AttributeType.Value)))
+                .Where(a => !NeverFillPrefixes.Any(p => a.LogicalName.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
                 .Where(a => a.LogicalName.IndexOf("_base", StringComparison.Ordinal) < 0 && !a.LogicalName.StartsWith("entityimage"))
-                .Select(a => a.LogicalName)
-                .ToArray();
+                .Select(a => a.LogicalName));
             var content = new Entity(table, masterId);
-            if (!attributes.Any())
+            if (!allowed.Any())
             {
                 return content;
             }
-            var columns = new ColumnSet(attributes);
-            var duplicate = service.Retrieve(table, duplicateId, columns);
-            var master = service.Retrieve(table, masterId, columns);
-            foreach (var attribute in attributes)
+            // All columns: Dataverse then returns only real columns, never "child" attributes such as the name of a lookup
+            // (asking for those by name fails with "Cannot specify child attributes in the columnset for Retrieve").
+            var duplicate = service.Retrieve(table, duplicateId, new ColumnSet(true));
+            var master = service.Retrieve(table, masterId, new ColumnSet(true));
+            foreach (var attribute in duplicate.Attributes)
             {
-                var value = duplicate.Contains(attribute) ? duplicate[attribute] : null;
+                if (!allowed.Contains(attribute.Key))
+                {
+                    continue;
+                }
+                var value = attribute.Value;
                 if (value == null || value is string s && string.IsNullOrWhiteSpace(s))
                 {
                     continue;
                 }
-                var current = master.Contains(attribute) ? master[attribute] : null;
+                var current = master.Contains(attribute.Key) ? master[attribute.Key] : null;
                 if (current == null || current is string m && string.IsNullOrWhiteSpace(m))
                 {
-                    content[attribute] = value;
+                    content[attribute.Key] = value;
                 }
             }
             return content;
@@ -280,19 +288,77 @@ namespace Molyom.Merge
         /// activity parties and closed activities, marks the duplicate as merged and deactivates it.
         /// Returns the names of the fields of the master that were filled from the duplicate.
         /// </summary>
-        public static List<string> NativeMerge(IOrganizationService service, string table, Guid duplicateId, Guid masterId, bool fillEmptyFields)
+        public static List<string> NativeMerge(IOrganizationService service, string table, Guid duplicateId, Guid masterId, bool fillEmptyFields, List<string> notes = null)
         {
-            var content = fillEmptyFields ? EmptyFieldsFromDuplicate(service, table, duplicateId, masterId) : new Entity(table, masterId);
-            service.Execute(new MergeRequest
+            notes = notes ?? new List<string>();
+            // Dynamics refuses to merge inactive records ("sub-entity ... is deactive"):
+            // reactivate them just for the merge. The duplicate is deactivated again by the merge itself;
+            // the master gets its original status back afterwards.
+            var duplicateState = GetState(service, table, duplicateId);
+            var masterState = GetState(service, table, masterId);
+            if (duplicateState != null && duplicateState.Item1 != 0)
             {
-                Target = new EntityReference(table, masterId),
-                SubordinateId = duplicateId,
-                UpdateContent = content,
-                // Don't refuse when the two records have a different parent account - the user decided which one is the master
-                PerformParentingChecks = false
-            });
-            return content.Attributes.Keys.ToList();
+                SetState(service, table, duplicateId, 0, -1);
+                notes.Add("The duplicate was inactive: it was reactivated so Dynamics could merge it (the merge deactivates it again).");
+            }
+            var masterReactivated = false;
+            if (masterState != null && masterState.Item1 != 0)
+            {
+                if (table == "incident")
+                {
+                    throw new Exception("The master case is resolved or canceled. Reopen it first - a resolved case can't be restored automatically after the merge.");
+                }
+                SetState(service, table, masterId, 0, -1);
+                masterReactivated = true;
+            }
+            try
+            {
+                var content = fillEmptyFields ? EmptyFieldsFromDuplicate(service, table, duplicateId, masterId) : new Entity(table, masterId);
+                service.Execute(new MergeRequest
+                {
+                    Target = new EntityReference(table, masterId),
+                    SubordinateId = duplicateId,
+                    UpdateContent = content,
+                    // Don't refuse when the two records have a different parent account - the user decided which one is the master
+                    PerformParentingChecks = false
+                });
+                return content.Attributes.Keys.ToList();
+            }
+            finally
+            {
+                if (masterReactivated)
+                {
+                    try
+                    {
+                        SetState(service, table, masterId, masterState.Item1, masterState.Item2);
+                        notes.Add("The master was inactive: it was reactivated for the merge and set back to inactive.");
+                    }
+                    catch (Exception ex)
+                    {
+                        notes.Add($"The master was reactivated for the merge but could not be set back to inactive: {ex.Message}");
+                    }
+                }
+            }
         }
+
+        /// <summary>statecode and statuscode of a record, or null when the table has no status.</summary>
+        private static Tuple<int, int> GetState(IOrganizationService service, string table, Guid id)
+        {
+            if (MetadataHelper.GetAttribute(service, table, "statecode") == null)
+            {
+                return null;
+            }
+            var record = service.Retrieve(table, id, new ColumnSet("statecode", "statuscode"));
+            return Tuple.Create(record.GetAttributeValue<OptionSetValue>("statecode")?.Value ?? 0, record.GetAttributeValue<OptionSetValue>("statuscode")?.Value ?? -1);
+        }
+
+        private static void SetState(IOrganizationService service, string table, Guid id, int state, int status) =>
+            service.Execute(new SetStateRequest
+            {
+                EntityMoniker = new EntityReference(table, id),
+                State = new OptionSetValue(state),
+                Status = new OptionSetValue(status)
+            });
 
         public static void Deactivate(IOrganizationService service, EntityReference record)
         {

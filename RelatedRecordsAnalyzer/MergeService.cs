@@ -541,7 +541,7 @@ namespace Molyom.Merge
                         Counter("Planned", planned, "informative"));
                     try
                     {
-                        var filled = TransferEngine.NativeMerge(service, source.LogicalName, source.Id, masterId, settings.FillEmptyFields);
+                        var filled = TransferEngine.NativeMerge(service, source.LogicalName, source.Id, masterId, settings.FillEmptyFields, notes);
                         nativeMoved = planned;
                         log.WriteLine($"{DateTime.Now:s};MergeRequest;{source.LogicalName};{source.Id};Merged;Merged by Dynamics into {masterId}");
                         notes.Add("Merged with the Dynamics merge: all related records, activities (also closed ones), e-mail senders/recipients and notes now belong to the master.");

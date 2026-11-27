@@ -105,8 +105,9 @@ const statusBadge: Record<string, { color: "success" | "warning" | "danger" | "i
   stopped: { color: "informative", text: "Stopped", icon: <DismissRegular /> },
 };
 
-function StatusBadge({ status }: { status: string }) {
-  const b = statusBadge[status] ?? statusBadge.error;
+function StatusBadge({ status, run = false }: { status: string; run?: boolean }) {
+  // In the run results an error means the merge failed; during the check it means the row is skipped
+  const b = run && status === "error" ? { color: "danger" as const, text: "Failed", icon: <ErrorCircleRegular /> } : statusBadge[status] ?? statusBadge.error;
   return (
     <Badge appearance="tint" color={b.color} icon={b.icon}>
       {b.text}
@@ -813,7 +814,7 @@ export function BulkPage({
                         </TableCellLayout>
                       </TableCell>
                       <TableCell>
-                        <StatusBadge status={r.status} />
+                        <StatusBadge status={r.status} run />
                       </TableCell>
                       <TableCell>{r.moved}</TableCell>
                       <TableCell>{r.failed}</TableCell>

@@ -155,7 +155,7 @@ namespace Molyom.Merge
                         c.MasterName = master.Name(entity);
                         if (hasState && master.GetAttributeValue<OptionSetValue>("statecode")?.Value > 0)
                         {
-                            c.Warnings.Add("The master is inactive.");
+                            c.Warnings.Add("The master is inactive. With the Dynamics merge it is reactivated for the merge and set back to inactive.");
                         }
                     }
                     else
@@ -170,7 +170,7 @@ namespace Molyom.Merge
                         c.SlaveName = slave.Name(entity);
                         if (hasState && slave.GetAttributeValue<OptionSetValue>("statecode")?.Value > 0)
                         {
-                            c.Warnings.Add("The slave is already inactive.");
+                            c.Warnings.Add("The slave is inactive. With the Dynamics merge it is reactivated just for the merge (the merge deactivates it again).");
                         }
                     }
                     else
@@ -296,7 +296,7 @@ namespace Molyom.Merge
                                 Counter("Pairs done", pairsDone, "brand"),
                                 Counter("Failed", failed, "danger"),
                                 Counter("Slaves merged & deactivated", deactivated, "informative"));
-                            var filled = TransferEngine.NativeMerge(service, entity.Metadata.LogicalName, pair.Slave, pair.Master, settings.FillEmptyFields);
+                            var filled = TransferEngine.NativeMerge(service, entity.Metadata.LogicalName, pair.Slave, pair.Master, settings.FillEmptyFields, messages);
                             wasDeactivated = true;
                             messages.Add("Merged with the Dynamics merge (all relationships, activities and e-mail recipients); the slave is marked as merged and deactivated.");
                             if (filled.Any())
