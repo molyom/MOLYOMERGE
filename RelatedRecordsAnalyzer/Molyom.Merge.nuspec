@@ -11,7 +11,7 @@
 <package>
   <metadata>
     <id>Molyom.Merge</id>
-    <version>3.2026.11.29</version>
+    <version>3.2026.11.30</version>
     <title>Molyom Merge</title>
     <authors>Moly Omidvar</authors>
     <owners>Moly Omidvar</owners>
@@ -30,7 +30,12 @@
 
 Support: send a message to Moly Omidvar on LinkedIn - https://www.linkedin.com/in/moly-omidvar/
 Based on Related Records Analyzer by Jonas Rapp (GPL-3.0), modified and extended by Moly Omidvar.</description>
-    <releaseNotes>3.2026.11.29 - fixes
+    <releaseNotes>3.2026.11.30 - fix
+- Dynamics merge (accounts, contacts, leads, cases) no longer fails with "Cannot specify child attributes in the columnset for Retrieve":
+  the merge itself gets no field values; empty fields of the master are filled afterwards with a normal update
+- A field that can't be copied to the master is skipped and named in the notes; the merge itself still succeeds
+
+3.2026.11.29 - fixes
 - Filling empty fields no longer fails with "Cannot specify child attributes" for any lookup name field (records are read with all columns)
 - Dynamics merge works with inactive records: an inactive duplicate is reactivated just for the merge, an inactive master is reactivated and set back to inactive afterwards
 - Power Pages / portal sign-in fields (adx_identity_...) and yes/no fields are never copied to the master

@@ -273,14 +273,46 @@ namespace Molyom.Merge
         }
 
         /// <summary>Fills the empty fields of the master with the values of the duplicate. Returns the names of the filled fields.</summary>
-        public static List<string> FillEmptyFields(IOrganizationService service, string table, Guid duplicateId, Guid masterId)
+        public static List<string> FillEmptyFields(IOrganizationService service, string table, Guid duplicateId, Guid masterId, List<string> notes = null)
         {
-            var content = EmptyFieldsFromDuplicate(service, table, duplicateId, masterId);
-            if (content.Attributes.Count > 0)
+            return ApplyFill(service, EmptyFieldsFromDuplicate(service, table, duplicateId, masterId), notes ?? new List<string>());
+        }
+
+        /// <summary>
+        /// Writes the collected values to the master with a normal update. When the update as a whole fails, every field
+        /// is tried on its own: the fields that work are kept, the ones that don't are reported in the notes.
+        /// Returns the names of the fields that were filled.
+        /// </summary>
+        private static List<string> ApplyFill(IOrganizationService service, Entity content, List<string> notes)
+        {
+            if (content.Attributes.Count == 0)
+            {
+                return new List<string>();
+            }
+            try
             {
                 service.Update(content);
+                return content.Attributes.Keys.ToList();
             }
-            return content.Attributes.Keys.ToList();
+            catch
+            {
+                var filled = new List<string>();
+                foreach (var attribute in content.Attributes.ToList())
+                {
+                    try
+                    {
+                        var single = new Entity(content.LogicalName, content.Id);
+                        single[attribute.Key] = attribute.Value;
+                        service.Update(single);
+                        filled.Add(attribute.Key);
+                    }
+                    catch (Exception ex)
+                    {
+                        notes.Add($"Field {attribute.Key} could not be copied to the master: {ex.Message}");
+                    }
+                }
+                return filled;
+            }
         }
 
         /// <summary>
@@ -313,16 +345,20 @@ namespace Molyom.Merge
             }
             try
             {
+                // Read the duplicate's values BEFORE the merge (the merge deactivates the duplicate)
                 var content = fillEmptyFields ? EmptyFieldsFromDuplicate(service, table, duplicateId, masterId) : new Entity(table, masterId);
+                // The merge itself gets NO field values: Dynamics' merge fails on some lookups in UpdateContent
+                // ("Cannot specify child attributes in the columnset for Retrieve" for the lookup's name field).
                 service.Execute(new MergeRequest
                 {
                     Target = new EntityReference(table, masterId),
                     SubordinateId = duplicateId,
-                    UpdateContent = content,
+                    UpdateContent = new Entity(table),
                     // Don't refuse when the two records have a different parent account - the user decided which one is the master
                     PerformParentingChecks = false
                 });
-                return content.Attributes.Keys.ToList();
+                // Then fill the empty fields with a normal update; a field that can't be written is skipped and reported
+                return ApplyFill(service, content, notes);
             }
             finally
             {

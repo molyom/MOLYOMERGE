@@ -360,7 +360,7 @@ namespace Molyom.Merge
                         }
                         if (!native && !cancelRequested && settings.FillEmptyFields)
                         {
-                            var filled = TransferEngine.FillEmptyFields(service, entity.Metadata.LogicalName, pair.Slave, pair.Master);
+                            var filled = TransferEngine.FillEmptyFields(service, entity.Metadata.LogicalName, pair.Slave, pair.Master, messages);
                             if (filled.Any())
                             {
                                 messages.Add($"{filled.Count} empty field{(filled.Count == 1 ? "" : "s")} of the master filled: {string.Join(", ", filled.Take(8))}{(filled.Count > 8 ? "…" : "")}");

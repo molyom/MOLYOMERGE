@@ -591,7 +591,7 @@ namespace Molyom.Merge
             {
                 try
                 {
-                    var filled = TransferEngine.FillEmptyFields(service, source.LogicalName, source.Id, masterId);
+                    var filled = TransferEngine.FillEmptyFields(service, source.LogicalName, source.Id, masterId, notes);
                     if (filled.Any())
                     {
                         notes.Add($"{filled.Count} empty field{(filled.Count == 1 ? "" : "s")} of the master filled from the duplicate: {string.Join(", ", filled.Take(12))}{(filled.Count > 12 ? "…" : "")}");
